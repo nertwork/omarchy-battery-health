@@ -217,18 +217,10 @@ Panel {
   }
   readonly property bool hasBarText: root.barLabelText !== "" && !button.vertical
 
-  TextMetrics {
-    id: barLabelMetrics
-    font.family: button.fontFamily
-    font.pixelSize: button.fontSize
-    text: root.barLabelText
-  }
-
   // With percentage/wattage shown the button paints a label to the left of the
-  // icon, so the open-panel mark spans both label and glyph.
-  readonly property real openPanelIndicatorWidth: hasBarText
-    ? Math.ceil(barLabelMetrics.advanceWidth + Style.space(4) + button.glyphPaintedWidth)
-    : 0
+  // icon, so the open-panel mark takes the painted width instead of the
+  // icon-sized fraction of the slot the fallback assumes.
+  readonly property real openPanelIndicatorWidth: hasBarText ? button.paintedContentWidth : 0
   readonly property bool batteryPresent: {
     var device = UPower.displayDevice
     return !!(device && device.isPresent)
@@ -603,7 +595,6 @@ Panel {
     bar: root.bar
     text: root.batteryIcon()
     labelText: root.barLabelText
-    slotSize: !vertical && root.hasBarText ? Math.max(Style.bar.iconSlot, Math.ceil(barLabelMetrics.advanceWidth + Style.space(4) + Style.bar.iconSlot)) : Style.bar.iconSlot
     tooltipText: {
       var load = root.batteryInfo.system_power ? "Load: " + root.batteryInfo.system_power + " · " : ""
       var prof = root.activeProfile ? "Profile: " + root.activeProfile + " · " : ""
