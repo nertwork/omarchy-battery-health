@@ -368,18 +368,32 @@ if [[ -r /sys/bus/pci/devices/0000:01:00.0/power/runtime_status ]]; then
   fi
 fi
 
+read_state_token() {
+  local path="$1"
+  local raw=""
+  # Only read regular, non-symlink files; bound both byte count and read time
+  # so a FIFO, device node, or stalled path can never block telemetry.
+  [[ ! -L "$path" && -f "$path" && -r "$path" ]] || return 1
+  if command -v timeout >/dev/null 2>&1; then
+    raw="$(timeout 1s head -c 128 -- "$path" 2>/dev/null | head -n1 || true)"
+  else
+    IFS= read -r -t 1 -n 128 raw < "$path" 2>/dev/null || true
+  fi
+  printf '%s' "$raw"
+}
+
 gpu_mode=""
 for gm_file in "${HOME}/.local/state/omarchy/powerprofiles/gpu-mode" "/var/lib/omarchy-power-profile/gpu-mode"; do
-  if [[ -r "$gm_file" ]]; then
-    gpu_mode="$(head -n1 "$gm_file" 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)"
+  if [[ ! -L "$gm_file" && -f "$gm_file" && -r "$gm_file" ]]; then
+    gpu_mode="$(read_state_token "$gm_file" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || true)"
     [[ -n "$gpu_mode" ]] && break
   fi
 done
 
 active_profile=""
 for ap_file in "/var/lib/omarchy-power-profile/last-profile" "${HOME}/.local/state/omarchy/powerprofiles/last-profile"; do
-  if [[ -r "$ap_file" ]]; then
-    active_profile="$(head -n1 "$ap_file" 2>/dev/null | tr -d '[:space:]' || true)"
+  if [[ ! -L "$ap_file" && -f "$ap_file" && -r "$ap_file" ]]; then
+    active_profile="$(read_state_token "$ap_file" | tr -d '[:space:]' || true)"
     [[ -n "$active_profile" ]] && break
   fi
 done

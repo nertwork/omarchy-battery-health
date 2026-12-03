@@ -469,8 +469,27 @@ Panel {
     id: batteryProc
     command: [root.telemetryScriptPath]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "battery") }
+    onRunningChanged: {
+      if (running) batteryProcWatchdog.restart()
+      else batteryProcWatchdog.stop()
+    }
     onExited: {
+      batteryProcWatchdog.stop()
       batteryProc.command = [root.telemetryScriptPath]
+    }
+  }
+
+  // Watchdog so a stalled telemetry subprocess can never leave batteryProc
+  // stuck in flight indefinitely and freeze displayed battery readings.
+  Timer {
+    id: batteryProcWatchdog
+    interval: 8000
+    repeat: false
+    onTriggered: {
+      if (batteryProc.running) {
+        batteryProc.running = false
+        batteryProc.command = [root.telemetryScriptPath]
+      }
     }
   }
 
