@@ -210,6 +210,10 @@ done
 # Intel RAPL energy delta (package-0 = CPU package W, psys = platform/system W)
 rapl_pkg_w=""
 rapl_psys_w=""
+rapl_unreadable=0
+if [[ -e /sys/class/powercap/intel-rapl:0/energy_uj && ! -r /sys/class/powercap/intel-rapl:0/energy_uj ]]; then
+  rapl_unreadable=1
+fi
 if [[ -r /sys/class/powercap/intel-rapl:0/energy_uj ]]; then
   now_us="$(date +%s%6N)"
   pkg1="$(head -c 32 /sys/class/powercap/intel-rapl:0/energy_uj 2>/dev/null | tr -d '[:space:]' || true)"
@@ -421,7 +425,7 @@ active_profile="${active_profile//</}"
 active_profile="${active_profile//>/}"
 
 awk -v bat_dir="$bat_dir" -v ac_dir="$ac_dir" -v smc_dir="$smc_dir" -v tp_dir="$tp_dir" \
-    -v rapl_pkg_w="$rapl_pkg_w" -v rapl_psys_w="$rapl_psys_w" \
+    -v rapl_pkg_w="$rapl_pkg_w" -v rapl_psys_w="$rapl_psys_w" -v rapl_unreadable="$rapl_unreadable" \
     -v dgpu_label="$dgpu_label" -v dgpu_num_w="$dgpu_num_w" \
     -v nvidia_gpu="$nvidia_gpu" -v gpu_procs="$gpu_procs" -v gpu_mode="$gpu_mode" \
     -v active_profile="$active_profile" \
@@ -643,6 +647,8 @@ BEGIN {
     } else {
       cpu_gpu = sprintf("%sW", rapl_pkg_w)
     }
+  } else if (rapl_unreadable == 1) {
+    cpu_gpu = "RAPL locked (run bin/install-rapl-udev.sh)"
   }
 
   # Fans

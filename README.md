@@ -94,6 +94,28 @@ Charge thresholds, live power telemetry, and hybrid GPU policy states are suppor
 ~/.local/state/omarchy/powerprofiles/gpu-mode
 ```
 
+#### Enabling Live AC Wattage on Intel Laptops (RAPL Permissions)
+Linux restricts `/sys/class/powercap/intel-rapl*/energy_uj` to `0400 root:root` by default (CVE-2020-8694). When plugged into AC and holding at 100% or the 80% charge threshold, `BAT0/power_now` reports `0`, so the top bar will only display the battery percentage unless RAPL counters are readable by your user.
+
+Using a **udev rule** (rather than `tmpfiles.d` alone) avoids a boot race where `systemd-tmpfiles-setup.service` runs before `intel_rapl_common` finishes registering `powercap` devices. Run the bundled helper script to install and apply it:
+
+```bash
+~/.config/omarchy/plugins/nertwork.power/bin/install-rapl-udev.sh
+```
+
+Or create `/etc/udev/rules.d/99-intel-rapl-permissions.rules` manually and reload udev:
+
+```udev
+ACTION=="add|change", SUBSYSTEM=="powercap", KERNEL=="intel-rapl*", TEST=="energy_uj", RUN+="/usr/bin/chmod 0444 /sys%p/energy_uj"
+```
+
+```bash
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=powercap --action=change
+```
+
+> **Note:** Making `energy_uj` world-readable (`0444`) is generally fine on single-user laptops; use `--uninstall` on `install-rapl-udev.sh` to revert on shared multi-user systems.
+
 ---
 
 ## Shortcuts & IPC Controls
