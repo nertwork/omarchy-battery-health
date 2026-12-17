@@ -96,4 +96,14 @@ const DEFAULT_ICONS = ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "
   assert.equal(Model.batteryIcon(device, false, STATES), "");
 }
 
+// 9. Bar label formatting: compact slash separator when both are shown
+{
+  assert.equal(Model.formatBarLabel("79%", "32W", true, true), "79%/32W");
+  assert.equal(Model.formatBarLabel("79%", "", true, true), "79%");
+  assert.equal(Model.formatBarLabel("", "32W", true, true), "32W");
+  assert.equal(Model.formatBarLabel("79%", "32W", true, false), "79%");
+  assert.equal(Model.formatBarLabel("79%", "32W", false, true), "32W");
+  assert.equal(Model.formatBarLabel("79%", "32W", false, false), "");
+}
+
 console.log("All Model.js unit tests passed!");

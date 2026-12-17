@@ -5,7 +5,7 @@
 A polished, native Omarchy status bar panel and widget providing advanced battery health management, 80% charge threshold limiting, power profile switching, configurable bar display modes (`both`, `percentage`, `usage`), and live Apple Silicon SMC & ThinkPad RAPL + Hybrid NVIDIA RTX / Intel Arc GPU & UI policy telemetry.
 
 <p align="center">
-  <b>80% Charge Limiting (Protect Mode)</b> • <b>Power Profiles & Hybrid GPU Policy</b> • <b>Configurable Bar Display (% · W)</b> • <b>Live SMC & RAPL/dGPU Telemetry</b>
+  <b>80% Charge Limiting (Protect Mode)</b> • <b>Power Profiles & Hybrid GPU Policy</b> • <b>Configurable Bar Display (%/W)</b> • <b>Live SMC & RAPL/dGPU Telemetry</b>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@ A polished, native Omarchy status bar panel and widget providing advanced batter
 ## Features
 
 - **Configurable Bar Display Modes (`both`, `percentage`, `usage`)**:
-  - **`both`** (`Both (% · W)`): Shows battery percentage and live system usage wattage side-by-side (e.g. `80% · 32W`).
+  - **`both`** (`Both (%/W)`): Shows battery percentage and live system usage wattage side-by-side (e.g. `80%/32W`).
   - **`percentage`** (`Percent (%)`): Shows battery percentage only (e.g. `80%`).
   - **`usage`** (`Usage (W)`): Shows live system power usage only (e.g. `32W`).
   - Switchable via the popup panel (`BAR DISPLAY` section), right-clicking the bar widget, IPC (`omarchy-shell nertwork.power setDisplayMode both|percentage|usage`), or persistent state in `~/.local/state/omarchy/settings/nertwork.power.json` and `~/.config/omarchy/shell.json`.
@@ -125,7 +125,7 @@ sudo udevadm trigger --subsystem-match=powercap --action=change
 | **Bar Left-Click** | Toggle the Power & Battery Health panel |
 | **Bar Middle-Click** | Quick-toggle charge limit between 80% and 100% |
 | **Bar Right-Click** | Cycle bar display mode (`both` → `percentage` → `usage`) |
-| `omarchy-shell nertwork.power setDisplayMode both` | Show both percentage and live usage (`80% · 32W`) |
+| `omarchy-shell nertwork.power setDisplayMode both` | Show both percentage and live usage (`80%/32W`) |
 | `omarchy-shell nertwork.power setDisplayMode percentage` | Show percentage only (`80%`) |
 | `omarchy-shell nertwork.power setDisplayMode usage` | Show live usage wattage only (`32W`) |
 | `omarchy-shell nertwork.power cycleDisplayMode` | Cycle display mode |

@@ -22,7 +22,7 @@ Panel {
   property bool cursorActive: false
 
   // Display mode for the top bar widget:
-  //   "both"       -> Percentage + Live Wattage (e.g. "79% · 32W")
+  //   "both"       -> Percentage + Live Wattage (e.g. "79%/32W")
   //   "percentage" -> Percentage only (e.g. "79%")
   //   "usage"      -> Live Wattage only (e.g. "32W")
   //   "icon"       -> Battery icon only
@@ -210,10 +210,7 @@ Panel {
       var fallbackRate = root.batteryInfo.rate || ""
       watts = (fallbackRate && fallbackRate !== "0W" && fallbackRate !== "0.0W") ? fallbackRate : ""
     }
-    var parts = []
-    if (root.showPercentage && pct) parts.push(pct)
-    if (root.showWatts && watts) parts.push(watts)
-    return parts.join(" · ")
+    return Model.formatBarLabel(pct, watts, root.showPercentage, root.showWatts)
   }
   readonly property bool hasBarText: root.barLabelText !== "" && !button.vertical
 
@@ -1037,7 +1034,7 @@ Panel {
               width: displayModeRow.cellWidth
               iconText: "󰁹"
               iconSize: Style.font.title
-              text: "Both (% · W)"
+              text: "Both (%/W)"
               fontSize: Style.font.bodySmall
               foreground: root.bar.foreground
               fontFamily: root.bar.fontFamily

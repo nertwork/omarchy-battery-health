@@ -109,6 +109,13 @@ function modeLabel(device, onBattery, states) {
   return "Charging"
 }
 
+function formatBarLabel(pct, watts, showPercentage, showWatts) {
+  var parts = []
+  if (showPercentage && pct) parts.push(String(pct))
+  if (showWatts && watts) parts.push(String(watts))
+  return parts.join("/")
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     PROFILE_ORDER: PROFILE_ORDER,
@@ -121,6 +128,7 @@ if (typeof module !== "undefined") {
     batteryFraction: batteryFraction,
     chargeThresholdActive: chargeThresholdActive,
     batteryIcon: batteryIcon,
-    modeLabel: modeLabel
+    modeLabel: modeLabel,
+    formatBarLabel: formatBarLabel
   }
 }
