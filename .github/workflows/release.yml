@@ -1,0 +1,72 @@
+name: Auto Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Create GitHub Release from manifest.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Read and validate manifest version
+        id: manifest
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, re, sys
+          with open("manifest.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          ver = str(data.get("version", "")).strip()
+          name = str(data.get("name", "")).strip()
+          if not re.match(r"^\d+\.\d+\.\d+([-.][0-9A-Za-z.]+)?$", ver):
+              print(f"Invalid manifest version: {ver!r}", file=sys.stderr)
+              sys.exit(1)
+          print(f"version={ver}")
+          print(f"tag=v{ver}")
+          print(f"name={name}")
+          EOF
+
+      - name: Check existing release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.manifest.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${TAG} already exists; skipping."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Release ${TAG} does not exist yet; will publish."
+          fi
+
+      - name: Publish GitHub Release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.manifest.outputs.tag }}"
+          NAME="${{ steps.manifest.outputs.name }}"
+          TITLE="${TAG}${NAME:+ — ${NAME}}"
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --generate-notes
